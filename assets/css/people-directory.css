@@ -49,9 +49,9 @@
 .cohort-nav-row{min-width:0}
 .cohort-nav-degree{display:block;font-size:13px;font-weight:650;color:var(--muted);padding:0 8px;margin-bottom:5px}
 .cohort-year-links{display:flex;flex-direction:column;gap:2px;min-width:0}
-.cohort-year-links a{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:32px;padding:4px 8px;border-left:2px solid transparent;font-size:14px;color:var(--muted);line-height:1.5;white-space:nowrap}
+.cohort-year-links a{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:32px;padding:4px 8px;border-left:2px solid transparent;font-family:Arial,'Noto Sans SC','Microsoft YaHei',sans-serif;font-size:15px;font-style:normal;font-weight:400;font-variant-numeric:lining-nums tabular-nums;letter-spacing:.02em;color:var(--muted);line-height:1.5;white-space:nowrap}
 .cohort-year-links a:hover{color:var(--accent);background:var(--soft)}
-.cohort-year-links a[aria-current=location]{color:var(--accent);background:var(--soft);border-left-color:var(--accent);font-weight:750}
+.cohort-year-links a[aria-current=location]{color:var(--accent);background:var(--soft);border-left-color:var(--accent);font-weight:600}
 .cohort-year-links a:focus-visible,.cohort-nav-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .cohort-nav-toggle{display:none}
 .student-cohort{display:flow-root;scroll-margin-top:calc(var(--people-header-height,90px) + 20px)}
