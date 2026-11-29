@@ -1,6 +1,6 @@
 'use strict';
 const {test}=require('node:test'),assert=require('node:assert/strict');
-const {cohortId,navigationGroups,currentSection,createComponent}=require('../assets/js/student-cohorts.js');
+const {cohortId,navigationGroups,compactGroups,currentSection,createComponent}=require('../assets/js/student-cohorts.js');
 test('Navigation follows visible cohorts and separates doctoral and master years',()=>{
  const groups=[{id:'phd',zh:'博士研究生',members:[{cohort:'2025'},{cohort:'2027'},{cohort:'2025'}]},{id:'master',zh:'硕士研究生',members:[{cohort:'2025'}]}];
  const rows=navigationGroups(groups);assert.deepEqual(rows[0].years.map(y=>[y.year,y.count]),[['2027',1],['2025',2]]);
@@ -11,6 +11,15 @@ test('Navigation follows visible cohorts and separates doctoral and master years
 test('Scroll tracking handles the first, repeated-year and final cohort boundaries',()=>{
  const sections=[{id:'phd-2026',top:-100},{id:'phd-2025',top:300},{id:'master-2026',top:900}];
  assert.equal(currentSection(sections,-200),'phd-2026');assert.equal(currentSection(sections,300),'phd-2025');assert.equal(currentSection(sections,1000),'master-2026');assert.equal(currentSection([],200),'');
+});
+test('Collapsed navigation shows only three cohorts and keeps the current year visible across degree boundaries',()=>{
+ const rows=navigationGroups([{id:'phd',members:[2026,2025,2024,2023].map(cohort=>({cohort}))},{id:'master',members:[2025,2024,2023].map(cohort=>({cohort}))}]);
+ const ids=active=>compactGroups(rows,active).flatMap(row=>row.years.map(year=>year.id));
+ assert.deepEqual(ids(''),rows[0].years.slice(0,3).map(year=>year.id));
+ for(const year of rows.flatMap(row=>row.years)){assert.equal(ids(year.id).length,3);assert.ok(ids(year.id).includes(year.id));}
+ assert.deepEqual(compactGroups([],''),[]);
+ assert.deepEqual(compactGroups(rows.slice(1),''),rows.slice(1));
+ assert.equal(compactGroups([{...rows[0],years:rows[0].years.slice(0,1)}],'')[0].years.length,1);
 });
 test('Navigation measures sticky offsets, honors deep links and reduced motion, and cleans up listeners',async()=>{
  const mounted=[],unmounted=[],listeners=new Map(),frames=new Map(),events=[],refs=[];let nextFrame=0,disconnected=false;
