@@ -39,6 +39,8 @@ jobs:
         run: npm run test:visitors
       - name: Test local content management
         run: npm run test:admin
+      - name: Test student cohort navigation
+        run: npm run test:people
       - name: Read the faculty publication list
         run: npm run sync:research
       - name: Validate website data and assets

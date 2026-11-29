@@ -39,9 +39,30 @@
 .student-group-heading{display:flex;align-items:baseline;gap:15px;margin-bottom:10px}
 .student-group-heading h3{font-size:24px;font-weight:700}
 .student-group-heading>span{font-size:14px;color:var(--muted)}
+.student-cohort-nav{position:sticky;top:calc(var(--people-header-height,90px) + 8px);z-index:15;display:grid;grid-template-columns:74px minmax(0,1fr);align-items:center;gap:10px 16px;margin:0 0 28px;padding:12px 18px;border:1px solid var(--line);border-left:3px solid var(--accent);background:var(--paper);box-shadow:0 8px 24px #163b6410}
+.cohort-nav-title{font-size:14px;font-weight:700;color:var(--ink);white-space:nowrap}
+.cohort-nav-groups{display:grid;gap:7px;min-width:0}
+.cohort-nav-row{display:flex;align-items:center;gap:14px;min-width:0}
+.cohort-nav-degree{flex:none;font-size:14px;font-weight:650;color:var(--muted)}
+.cohort-year-links{position:relative;display:flex;gap:5px;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.cohort-year-links a{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:none;min-height:36px;padding:5px 10px;border-bottom:2px solid transparent;font-size:14px;color:var(--muted);line-height:1.5;white-space:nowrap}
+.cohort-year-links a span{font-size:12px;opacity:.8}
+.cohort-year-links a:hover{color:var(--accent);background:var(--soft)}
+.cohort-year-links a[aria-current=location]{color:var(--accent);background:var(--soft);border-bottom-color:var(--accent);font-weight:750}
+.cohort-year-links a:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.student-cohort{display:flow-root;scroll-margin-top:calc(var(--people-header-height,90px) + var(--cohort-nav-height,104px) + 24px)}
+.student-cohort .cohort-divider:focus-visible{outline:2px solid var(--accent);outline-offset:5px}
 @media(max-width:1200px){.student-heading{flex-basis:100%}.student-filter-panel{flex-basis:100%}}
 @media(max-width:950px){.faculty-grid{grid-template-columns:1fr}.faculty-card{grid-template-columns:120px minmax(0,1fr);gap:22px}.faculty-photo{width:120px;height:156px}}
 @media(max-width:600px){
+ .student-cohort-nav{grid-template-columns:minmax(0,1fr);gap:7px;margin-bottom:22px;padding:10px 11px;top:calc(var(--people-header-height,75px) + 4px)}
+ .cohort-nav-title{font-size:14px}
+ .cohort-nav-row{gap:10px}
+ .cohort-nav-degree{font-size:14px}
+ .cohort-year-links{scrollbar-width:none}
+ .cohort-year-links::-webkit-scrollbar{display:none}
+ .cohort-year-links a{min-height:36px;font-size:14px;padding:5px 9px;gap:5px}
+ .cohort-year-links a span{font-size:11px}
  .member-card .member-photo{width:94px;height:119px;flex-basis:94px;margin-bottom:12px}
  .faculty-card{grid-template-columns:100px minmax(0,1fr);gap:18px}.faculty-photo{width:100px;height:133px}
  .student-jump{flex-basis:100%;margin:3px 0 0;font-size:13px}

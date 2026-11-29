@@ -44,6 +44,8 @@ assert.ok(!read('assets/js/site.js').includes('/ RESEARCH FIGURE'));
 for(const file of ['assets/js/site.js','assets/js/lab-pages.js','assets/js/visitor-map.js','tools/build-world-map.cjs','tools/serve.cjs','tools/build-pages.cjs','tools/sync-research.cjs','tools/research-sync/parse.cjs','tools/research-sync/enrich.cjs','tools/watch-research.cjs','tools/package-site.cjs'])cp.execFileSync(process.execPath,['--check',path.join(root,file)],{stdio:'pipe'});
 for(const file of ['tools/admin/store.cjs','tools/admin/publish.cjs','tools/admin/server.cjs','tools/admin/ui/app.js','tools/admin/ui/image-compression.js'])cp.execFileSync(process.execPath,['--check',path.join(root,file)],{stdio:'pipe'});
 const {resolveVisitorMap}=require('../assets/js/visitor-map.js');
+cp.execFileSync(process.execPath,['--check',path.join(root,'assets/js/student-cohorts.js')],{stdio:'pipe'});
+assert.ok(read('People.html').includes('assets/js/student-cohorts.js'),'Missing student cohort navigation script');
 const visitorConfig=JSON.parse(read('assets/data/visitor-map.json'));
 assert.ok(Array.isArray(visitorConfig.siteHosts)&&typeof visitorConfig.enabled==='boolean');
 assert.ok(visitorConfig.siteHosts.every(h=>typeof h==='string'&&/^[a-z0-9][a-z0-9.-]*[a-z0-9]$/i.test(h)));
