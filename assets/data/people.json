@@ -211,13 +211,20 @@
   {
     "name": "向鸿鑫",
     "email": "xianghx@hnu.edu.cn",
-    "bio": "上海宇耀生物实习",
+    "bio": "克利夫兰医学中心博后，获ACM中国优博提名奖",
     "image": "images/people/2023/xianghongxin.png",
     "url": "",
     "scholar": "",
     "role": "phd",
     "cohort": "2021",
-    "thumbnail": "images/people/thumbs/member-013.webp"
+    "thumbnail": "images/people/thumbs/member-013.webp",
+    "id": "member-abbbc0e5-3fe9-4637-83fe-16389880926e",
+    "english": "",
+    "rank": "",
+    "rankZh": "",
+    "website": "",
+    "alternateEmail": "",
+    "interests": []
   },
   {
     "name": "卢长城",
