@@ -16,6 +16,31 @@
 .member-card .member-top{gap:18px}
 .member-card .member-top>div{min-width:0;flex:1}
 .member-card .role-label{display:block;line-height:1.6}
+/* Keep card portraits unchanged in size; load the larger asset on demand. */
+.portrait-trigger{position:relative;display:block;padding:0;border:0;border-radius:0;overflow:hidden;cursor:zoom-in}
+.portrait-trigger>img{width:100%;height:100%;object-fit:cover;object-position:center 20%}
+.portrait-trigger:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.portrait-zoom{position:absolute;right:4px;bottom:4px;display:grid;place-items:center;width:24px;height:24px;background:#ffffffed;color:#174878;opacity:0;transition:opacity .18s}
+.portrait-zoom svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6}
+.portrait-trigger:hover .portrait-zoom,.portrait-trigger:focus-visible .portrait-zoom{opacity:1}
+.member-photo-dialog{width:min(680px,calc(100vw - 32px));max-width:none;max-height:calc(100dvh - 32px);padding:0;border:1px solid var(--line);border-radius:0;background:var(--paper);color:var(--ink);overflow:auto;box-shadow:0 24px 80px #07182d40}
+.member-photo-dialog[open]{animation:portrait-appear .18s ease-out}
+.member-photo-dialog::backdrop{background:#07182dba;backdrop-filter:blur(5px)}
+.member-photo-header{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:20px 24px;border-bottom:1px solid var(--line)}
+.member-photo-header h2{font-size:24px;line-height:1.35;letter-spacing:0}
+.member-photo-header p{margin-top:5px;font-size:14px;color:var(--muted);line-height:1.6}
+.member-photo-close{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border:1px solid var(--line);border-radius:0;background:var(--paper);color:var(--ink)}
+.member-photo-close:hover{background:var(--soft);color:var(--accent)}
+.member-photo-close svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6}
+.member-photo-stage{position:relative;display:grid;place-items:center;min-height:min(280px,40dvh);padding:24px;background:var(--bg)}
+.member-photo-stage>img{max-width:100%;max-height:calc(100dvh - 190px);width:auto;height:auto;object-fit:contain}
+.member-photo-stage>img.is-loading{opacity:0}
+.member-photo-stage>img.has-failed{display:none}
+.member-photo-status{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--muted);font-size:15px}
+@keyframes portrait-appear{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@media(hover:none){.portrait-zoom{opacity:1}}
+@media(max-width:600px){.member-photo-dialog{width:calc(100vw - 24px);max-height:calc(100dvh - 24px)}.member-photo-header{padding:16px;gap:12px}.member-photo-header h2{font-size:22px}.member-photo-header p{font-size:13px}.member-photo-stage{padding:16px}.member-photo-stage>img{max-height:calc(100dvh - 170px)}}
+@media(prefers-reduced-motion:reduce){.portrait-zoom{transition:none}.member-photo-dialog[open]{animation:none}}
 .student-jump{margin-left:auto;font-size:14px;font-weight:650;color:var(--accent)}
 .people-toolbar .filter-top{margin-bottom:18px}
 .student-directory{border-top:1px solid var(--line);padding-top:28px;scroll-margin-top:110px}

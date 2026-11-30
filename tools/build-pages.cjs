@@ -31,6 +31,7 @@ ${page==='people'?'  <link rel="stylesheet" href="'+versioned('assets/css/people
   <script defer src="${versioned('assets/js/lab-pages.js')}"></script>
   <script defer src="${versioned('assets/js/visitor-map.js')}"></script>
 ${page==='people'?'  <script defer src="'+versioned('assets/js/student-cohorts.js')+'"></script>':''}
+${page==='people'?'  <script defer src="'+versioned('assets/js/member-photo.js')+'"></script>':''}
   <script defer src="${versioned('assets/js/site.js')}"></script>
 </head>
 <body data-page="${page}">

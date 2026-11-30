@@ -46,6 +46,8 @@ for(const file of ['tools/admin/store.cjs','tools/admin/publish.cjs','tools/admi
 const {resolveVisitorMap}=require('../assets/js/visitor-map.js');
 cp.execFileSync(process.execPath,['--check',path.join(root,'assets/js/student-cohorts.js')],{stdio:'pipe'});
 assert.ok(read('People.html').includes('assets/js/student-cohorts.js'),'Missing student cohort navigation script');
+cp.execFileSync(process.execPath,['--check',path.join(root,'assets/js/member-photo.js')],{stdio:'pipe'});
+assert.ok(read('People.html').includes('assets/js/member-photo.js'),'Missing member photo preview script');
 const visitorConfig=JSON.parse(read('assets/data/visitor-map.json'));
 assert.ok(Array.isArray(visitorConfig.siteHosts)&&typeof visitorConfig.enabled==='boolean');
 assert.ok(visitorConfig.siteHosts.every(h=>typeof h==='string'&&/^[a-z0-9][a-z0-9.-]*[a-z0-9]$/i.test(h)));
