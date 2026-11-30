@@ -32,14 +32,14 @@
 .member-photo-close{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border:1px solid var(--line);border-radius:0;background:var(--paper);color:var(--ink)}
 .member-photo-close:hover{background:var(--soft);color:var(--accent)}
 .member-photo-close svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6}
-.member-photo-stage{position:relative;display:grid;place-items:center;min-height:min(280px,40dvh);padding:24px;background:var(--bg)}
-.member-photo-stage>img{max-width:100%;max-height:calc(100dvh - 190px);width:auto;height:auto;object-fit:contain}
+.member-photo-stage{--portrait-height:min(520px,calc(100dvh - 190px),calc(100vw - 82px));position:relative;display:grid;place-items:center;height:calc(var(--portrait-height) + 48px);padding:24px;background:var(--bg)}
+.member-photo-stage>img{width:100%;height:var(--portrait-height);min-width:0;min-height:0;max-width:100%;object-fit:contain}
 .member-photo-stage>img.is-loading{opacity:0}
 .member-photo-stage>img.has-failed{display:none}
 .member-photo-status{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--muted);font-size:15px}
 @keyframes portrait-appear{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 @media(hover:none){.portrait-zoom{opacity:1}}
-@media(max-width:600px){.member-photo-dialog{width:calc(100vw - 24px);max-height:calc(100dvh - 24px)}.member-photo-header{padding:16px;gap:12px}.member-photo-header h2{font-size:22px}.member-photo-header p{font-size:13px}.member-photo-stage{padding:16px}.member-photo-stage>img{max-height:calc(100dvh - 170px)}}
+@media(max-width:600px){.member-photo-dialog{width:calc(100vw - 24px);max-height:calc(100dvh - 24px)}.member-photo-header{padding:16px;gap:12px}.member-photo-header h2{font-size:22px}.member-photo-header p{font-size:13px}.member-photo-stage{--portrait-height:min(520px,calc(100dvh - 170px),calc(100vw - 58px));height:calc(var(--portrait-height) + 32px);padding:16px}}
 @media(prefers-reduced-motion:reduce){.portrait-zoom{transition:none}.member-photo-dialog[open]{animation:none}}
 .student-jump{margin-left:auto;font-size:14px;font-weight:650;color:var(--accent)}
 .people-toolbar .filter-top{margin-bottom:18px}
