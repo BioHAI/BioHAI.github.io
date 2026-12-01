@@ -114,3 +114,35 @@ body{font-size:16px}
  .pub-main .filter-top{grid-template-columns:minmax(0,1fr)}
  .pub-main .filter-top>.search-box,.pub-main .filter-top>.reset-button{grid-column:1}
 }
+
+/* Official institutional wordmarks, optically balanced without logo tiles. */
+.footer-identities{display:grid;grid-template-columns:1fr .8fr 1.35fr 1.5fr;align-items:center;gap:32px;padding:12px 0 30px;margin-bottom:24px;border-bottom:1px solid var(--line)}
+.footer-identity{display:flex;align-items:center;justify-content:center;min-width:0;min-height:88px;padding:6px 0}
+.footer-identity img{display:block;width:100%;height:auto;max-height:88px;object-fit:contain;border:0;border-radius:0}
+.footer-identity-lab{justify-content:flex-start}
+.footer-identity-lab img{max-width:260px}
+.footer-identity-hnu img{max-width:202px}
+.footer-identity-nscc img{max-width:370px}
+.nscc-logo-window{display:block;width:100%;max-width:320px;aspect-ratio:298/60;overflow:hidden}
+.footer-identity .nscc-logo-window img{width:169.463087%;max-width:none;max-height:none;height:auto;transform:translateX(-40.990099%)}
+.footer-identity-cbs img{max-width:430px}
+.footer-identity .institution-logo{filter:brightness(0) saturate(100%) invert(20%) sepia(34%) saturate(1590%) hue-rotate(175deg) brightness(90%) contrast(92%)}
+.footer-identity:focus-visible{outline:2px solid var(--accent);outline-offset:6px}
+.footer .footer-top{align-items:center;gap:18px 30px}
+:root[data-theme=dark] .footer-identity .institution-logo{filter:none}
+:root[data-theme=dark] .footer-identity-lab img{filter:brightness(2)}
+@media(min-width:601px) and (max-width:1000px){
+ .footer-identities{grid-template-columns:1fr 1fr;gap:18px 38px}
+ .footer-identity-lab{justify-content:center}
+ .footer-identity-lab img{max-width:230px}
+}
+@media(max-width:600px){
+ .footer-identities{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px 24px;padding:0 0 24px;margin-bottom:22px}
+ .footer-identity{min-height:60px;padding:0}
+ .footer-identity img{max-height:64px}
+ .footer-identity-lab{justify-content:center}
+ .footer-identity-nscc,.footer-identity-cbs{grid-column:1/-1}
+ .footer-identity-nscc img{max-width:320px}
+ .footer-identity-cbs img{max-width:350px}
+ .footer .footer-top{gap:18px}
+}
