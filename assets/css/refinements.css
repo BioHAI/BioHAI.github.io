@@ -114,3 +114,30 @@ body{font-size:16px}
  .pub-main .filter-top{grid-template-columns:minmax(0,1fr)}
  .pub-main .filter-top>.search-box,.pub-main .filter-top>.reset-button{grid-column:1}
 }
+
+/* Homepage recruitment notice: dismissible for the current browser session. */
+.recruitment-float{position:fixed;right:24px;bottom:24px;z-index:25;width:286px;max-width:calc(100vw - 32px);padding:22px;border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:4px;background:var(--paper);color:var(--ink);box-shadow:0 12px 40px #163b6424;animation:recruitment-appear .4s ease-out}
+.recruitment-label{display:block;color:var(--accent);font-size:13px;font-weight:700;letter-spacing:.08em;padding-right:24px}
+.recruitment-float h2{font-size:23px;font-weight:750;line-height:1.4;letter-spacing:-.025em;margin:8px 0}
+.recruitment-description{font-size:14px;color:var(--muted);line-height:1.7}
+.recruitment-roles{font-size:13px;color:var(--muted);line-height:1.7;margin-top:5px}
+.recruitment-link{display:flex;align-items:center;justify-content:center;min-height:42px;margin-top:17px;padding:8px 14px;border:1px solid var(--accent);border-radius:3px;color:var(--accent);background:var(--soft);font-size:14px;font-weight:700;transition:background .15s,color .15s}
+.recruitment-link:hover{background:var(--accent);color:var(--paper)}
+.recruitment-close{position:absolute;right:8px;top:8px;display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:3px;background:transparent;color:var(--muted);padding:0}
+.recruitment-close:hover{background:var(--soft);color:var(--accent)}
+.recruitment-close svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+.recruitment-close:focus-visible,.recruitment-link:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@keyframes recruitment-appear{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media(max-width:600px){
+ .recruitment-float{right:12px;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));width:auto;max-width:none;padding:12px 42px 12px 14px;display:flex;align-items:center;gap:12px}
+ .recruitment-copy{flex:1;min-width:0}
+ .recruitment-label{font-size:12px;padding:0}
+ .recruitment-float h2{font-size:17px;margin:2px 0 0}
+ .recruitment-description,.recruitment-roles{display:none}
+ .recruitment-link{flex:none;margin:0;padding:8px 10px;font-size:13px;min-height:40px}
+ .recruitment-close{right:3px;top:50%;transform:translateY(-50%)}
+ body[data-page=home] .has-recruitment .hero{padding-bottom:160px}
+ .has-recruitment .hero-scroll-cue{bottom:106px}
+ body[data-page=home]:has(.recruitment-float) .footer{padding-bottom:110px}
+}
+@media(prefers-reduced-motion:reduce){.recruitment-float{animation:none}.recruitment-link{transition:none}}
