@@ -28,6 +28,7 @@ for(const file of ['index','People','Publication','News','Research','Openings','
  const html=read(file+'.html');assert.ok(html.includes('width=device-width')&&!html.includes('user-scalable=no'));
  for(const m of html.matchAll(/(?:src|href)="((?:assets\/)[^"]+)"/g))asset(m[1]);
  assert.ok(html.includes('assets/js/site.js')&&html.includes('assets/css/site.css'));
+ assert.ok(html.includes('assets/css/refinements.css')&&html.includes('id="loading-retry"')&&html.includes('window.BioHAILoading'),'Missing layout refinements or independent loading recovery');
  const embeddedMap=html.match(/id="visitor-map-config">([\s\S]*?)<\/script>/);
  assert.ok(embeddedMap,'Missing embedded visitor map configuration');
  assert.deepEqual(JSON.parse(embeddedMap[1]),JSON.parse(read('assets/data/visitor-map.json')));

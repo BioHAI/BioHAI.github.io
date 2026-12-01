@@ -17,7 +17,8 @@
   <link rel="stylesheet" href="assets/css/site.css?v=85817380c73e">
   <link rel="stylesheet" href="assets/css/blue-refresh.css?v=a647aedb416d">
   <link rel="stylesheet" href="assets/css/visitor-map.css?v=4e5566166782">
-  <link rel="stylesheet" href="assets/css/loading.css?v=7ea5c50abf1b">
+  <link rel="stylesheet" href="assets/css/loading.css?v=8c2e5082493c">
+  <link rel="stylesheet" href="assets/css/refinements.css?v=4cab77101d04">
 
   <script>try{document.documentElement.dataset.theme=localStorage.getItem('biohai-theme')||'light'}catch{}</script>
   <script defer src="assets/js/vendor/vue.global.prod.js?v=984784747487"></script>
@@ -25,7 +26,7 @@
   <script defer src="assets/js/visitor-map.js?v=b8aa3f28ad9a"></script>
 
 
-  <script defer src="assets/js/site.js?v=6bf5f05cb339"></script>
+  <script defer src="assets/js/site.js?v=33d679c49338"></script>
 </head>
 <body data-page="openings">
   <div class="site-loader" id="site-loader" role="status" aria-live="polite" aria-label="正在加载页面">
@@ -37,8 +38,34 @@
         <path class="strand-green" d="M20 46C60 46 60 18 100 18S140 46 180 46"/>
       </svg>
       <p class="site-loader-caption"><span>正在载入内容</span></p>
+      <div class="loading-recovery" id="loading-recovery" hidden><p>网络响应较慢，你可以继续等待或重新加载</p><button type="button" id="loading-retry">重新加载</button></div>
     </div>
   </div>
+  <script>/* Inlined after the loading shell so recovery also works when deferred scripts fail. */
+(() => {
+  'use strict';
+  const loader=document.getElementById('site-loader');
+  if(!loader)return;
+  const recovery=document.getElementById('loading-recovery');
+  const retry=document.getElementById('loading-retry');
+  let completed=false;
+  function reveal(){
+    if(completed)return;
+    loader.dataset.state='slow';
+    recovery.hidden=false;
+    loader.querySelector('.site-loader-caption span').textContent='加载比预期稍久';
+  }
+  function scriptFailed(event){if(event.target?.tagName==='SCRIPT')reveal();}
+  const timer=setTimeout(reveal,10000);
+  retry.addEventListener('click',()=>location.reload());
+  window.addEventListener('error',scriptFailed,true);
+  window.BioHAILoading={complete(){
+    completed=true;
+    clearTimeout(timer);
+    window.removeEventListener('error',scriptFailed,true);
+  }};
+})();
+</script>
   <div id="app" aria-busy="true"></div>
   <noscript><style>#site-loader{display:none}</style><main class="wrap content-section"><h1>Openings · AI4Health</h1><p>欢迎加入 AI4Health，探索人工智能与生命科学。</p><p>请启用 JavaScript 以使用论文筛选和成员目录。</p><a href="https://csee.hnu.edu.cn/people/zengxiangxiang">访问教师主页获取研究成果</a></main></noscript>
 </body>

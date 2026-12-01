@@ -7,6 +7,7 @@
     "admin": "node tools/admin/server.cjs",
     "test:admin": "node --test tools/admin/admin.test.cjs",
     "test:people": "node --test tools/student-cohorts.test.cjs tools/member-photo.test.cjs",
+    "test:loading": "node --test tools/loading-guard.test.cjs",
     "dev": "node tools/serve.cjs",
     "preview": "node tools/serve.cjs",
     "check": "node tools/check-site.cjs",

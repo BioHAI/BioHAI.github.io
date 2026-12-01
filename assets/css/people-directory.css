@@ -124,3 +124,46 @@
 
 @media(min-width:601px) and (max-width:950px){.student-directory-body{grid-template-columns:minmax(0,1fr) 116px;gap:18px}.student-cohort-nav{padding-inline:8px}}
 @media(min-width:601px) and (max-width:760px){.student-directory-body .member-grid{grid-template-columns:1fr}}
+
+/* Comfortable portrait cards and a compact toolbar on narrow screens. */
+.people-toolbar .search-box{max-width:none;flex:1}
+.role-label{font-size:12px;letter-spacing:.06em}
+.faculty-bio,.member-card .member-bio{font-size:16px;line-height:1.85}
+.member-card .cohort,.professor-rank,.english-name{font-size:14px}
+.member-card .member-links{font-size:14px}
+.member-section-heading small{font-size:12px}
+.student-filter-panel .chip,.student-year select,.student-filter-label,.student-result{font-size:14px}
+@media(max-width:600px){
+ .people-toolbar{margin:20px 0 26px;padding:14px}
+ .people-toolbar .filter-top{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin-bottom:12px;align-items:center}
+ .people-toolbar .search-box{grid-column:1/-1;width:100%}
+ .people-toolbar .reset-button{font-size:13px;justify-self:start;min-height:38px}
+ .people-toolbar .student-jump{margin:0;font-size:13px;justify-self:end;white-space:nowrap}
+ .people-toolbar>.chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:5px;gap:6px;scrollbar-width:thin}
+ .people-toolbar>.chips .chip{flex-shrink:0;white-space:nowrap}
+ .member-grid{grid-template-columns:1fr;gap:14px}
+ .member-card{min-height:0;padding:18px}
+ .member-card .member-top{display:flex;align-items:center;gap:16px;margin-bottom:0}
+ .member-card .member-photo{width:94px;height:119px;flex-basis:94px;margin:0}
+ .member-card .member-name{font-size:22px;line-height:1.4}
+ .member-card .role-label{font-size:12px;letter-spacing:.03em}
+ .member-card .member-bio{font-size:15px;margin-top:16px}
+ .member-card .member-links{padding-top:16px;font-size:14px}
+ .faculty-card .role-label{font-size:12px}
+ .faculty-card .professor-rank,.faculty-card .english-name{font-size:14px}
+ .faculty-card .faculty-bio{font-size:15px}
+ .faculty-card .member-links{gap:10px 16px;font-size:14px}
+ .student-directory-body{padding-right:40px}
+ .student-directory-body .member-card{padding:16px}
+ .student-group-heading>span,.student-filter-panel>.reset-button{font-size:14px}
+ .student-filter-panel .chip{padding:6px 7px;min-height:40px;font-size:14px}
+ .student-year select{height:40px;font-size:14px}
+ .student-filter-label,.student-result{font-size:14px}
+}
+@media(max-width:360px){
+ .student-directory-body .member-top{gap:12px}
+ .student-directory-body .member-photo{width:80px;height:102px;flex-basis:80px}
+ .student-directory-body .member-name{font-size:20px}
+ .student-degree .chips{gap:0}
+ .student-filter-panel .chip{padding-inline:6px;font-size:13px}
+}

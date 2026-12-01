@@ -1,0 +1,116 @@
+/* Shared spacing and controls, with layouts driven by available width. */
+body{font-size:16px}
+.page-hero{padding:36px 0 32px}
+.page-hero h1{font-size:clamp(34px,3.5vw,50px);margin:12px 0 16px;line-height:1.16}
+.page-hero .hero-description{margin-top:14px;font-size:16px;line-height:1.85}
+.page-hero .hero-side-note{font-size:14px}
+.editorial-hero{padding-top:20px}
+.hero-breadcrumb{font-size:13px;padding:0 0 18px}
+.editorial-hero-row{gap:48px;padding:0 0 32px}
+.editorial-hero h1{font-size:clamp(34px,3.6vw,50px);margin:12px 0 16px}
+.editorial-hero p{font-size:17px;max-width:780px}
+.openings-hero .editorial-hero-row{padding-bottom:32px}
+.openings-hero .solid-link{margin-top:20px}
+@media(min-width:801px){.openings-hero h1 br{display:none}.openings-hero h1{margin-bottom:12px}.openings-hero p br{display:none}.openings-hero .editorial-hero-row{padding-bottom:28px}.openings-hero .solid-link{margin-top:18px}}
+.content-section{padding-top:28px}
+.filter-panel{border-radius:4px}
+.chip,.filter-select select,.search-box,.page-button,.year-nav button,.link-button,.icon-button,.dialog-close{border-radius:4px}
+.chip{font-size:14px;min-height:38px;padding:6px 12px}
+.chip small{font-size:12px}
+.filter-label{font-size:14px;min-width:30px}
+.filter-top{gap:12px}
+.pub-main .filter-top{display:grid;grid-template-columns:minmax(180px,1fr) minmax(150px,auto) minmax(180px,auto) auto;align-items:center}
+.filter-select{display:flex;align-items:center;gap:8px;min-width:0}
+.filter-select>span{white-space:nowrap;font-size:14px}
+.filter-select select{min-width:0;width:100%;max-width:none;height:44px;font-size:14px;padding:8px 28px 8px 12px}
+.search-box{min-width:0;height:44px}
+.search-box input{height:100%;min-width:0;font-size:15px}
+.search-box>span{flex-shrink:0}
+.reset-button{font-size:14px;min-height:44px;white-space:nowrap;padding:6px 4px}
+.results-line,.pagination,.pub-sidebar h2,.pub-links,.paper-bottom,.member-links,.cohort-divider,.footer-links{font-size:14px}
+.venue-tag,.quality-label,.quality-label.inline-label,.paper-meta,.pub-venue{font-size:13px}
+.paper-authors,.pub-authors,.news-card p,.professor-tags span,.dialog-footer,.dialog-note{font-size:14px}
+.paper-card h3{font-size:18px;line-height:1.55;min-height:84px;height:84px}
+.publication-row h3{font-size:18px;line-height:1.55}
+.news-card h3{font-size:19px;line-height:1.55}
+.news-card-body{display:flex;flex-direction:column;flex:1}
+.news-card-body>p{margin-top:auto;padding-top:10px}
+.news-card img{height:230px}
+.news-card-body .news-paper-link{display:inline-flex;align-self:flex-start;margin-top:14px;color:var(--accent);font-size:14px;border-bottom:1px solid var(--line)}
+.page-button{min-width:40px;height:40px;font-size:14px}
+.year-nav button{font-size:15px;min-height:40px}
+.year-nav small,.pub-year-heading small,.footer-info,.footer-bottom{font-size:13px}
+.link-button,.primary-link,.hero-links>a,.section-counter{font-size:15px!important}
+.section-head .eyebrow{font-size:13px}
+.home-slogan-mobile{display:none}
+.dialog-header h2{font-size:19px}
+.dialog-close{width:44px;height:44px}
+.dialog-image{position:relative}
+.figure-image-status{padding:40px 16px;text-align:center;font-size:15px;color:#64758d}
+.dialog-image img.is-loading{display:none}
+.dialog-image img.has-failed{display:none}
+.filter-select select:focus-visible,.search-box:focus-within{outline:2px solid var(--accent);outline-offset:0}
+.search-box input:focus,.search-box input:focus-visible{outline:0;box-shadow:none}
+@media(max-width:1200px){
+ .pub-main .filter-top{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}
+ .pub-main .filter-top>.search-box{grid-column:1/-1}
+}
+@media(max-width:800px){
+ .page-hero{padding:28px 0}
+ .editorial-hero-row{gap:28px}
+ .publication-layout{grid-template-columns:105px minmax(0,1fr);gap:18px}
+ .pub-main .filter-top{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .pub-main .filter-top>.reset-button{grid-column:1/-1;justify-self:end;min-height:36px}
+ .filter-select{flex-direction:column;align-items:stretch;gap:4px}
+ .filter-select>span{display:none}
+ .hero-facts{font-size:16px}
+}
+@media(max-width:600px){
+ .page-hero{padding:26px 0 24px}
+ .page-hero h1{font-size:34px;letter-spacing:-.045em;margin:10px 0 12px}
+ .page-hero .hero-description{font-size:15px;line-height:1.8}
+ .editorial-hero{padding-top:18px}
+ .hero-breadcrumb{font-size:12px;padding-bottom:12px}
+ .editorial-hero h1{font-size:34px;margin:10px 0 14px}
+ .editorial-hero p{font-size:16px;line-height:1.85}
+ .editorial-hero-row,.openings-hero .editorial-hero-row{padding-bottom:26px}
+ .publication-layout{display:block}
+ .pub-main .filter-top{gap:10px}
+ .filter-select select{font-size:14px;height:44px;padding-left:10px}
+ .search-box input{font-size:16px}
+ .filter-row{gap:8px}
+ .filter-label{font-size:13px;padding-top:7px}
+ .chip{min-height:36px;font-size:13px;padding:5px 9px}
+ .chip small{font-size:12px}
+ .results-line,.pagination{font-size:13px}
+ .publication-row{grid-template-columns:76px minmax(0,1fr);padding:16px;gap:12px}
+ .publication-row h3{font-size:16px}
+ .pub-thumb{width:76px;height:88px}
+ .pub-authors{font-size:14px;overflow-wrap:anywhere}
+ .publication-row .venue-tag,.pub-venue,.quality-label.inline-label{font-size:12px}
+ .paper-card h3{font-size:18px}
+ .paper-bottom,.pub-links{font-size:14px}
+ .year-nav{gap:6px}
+ .year-nav button{font-size:14px;min-height:38px;border-radius:4px}
+ .news-card h3{font-size:18px}
+ .dialog-header h2{font-size:16px}
+ .dialog-header{gap:12px}
+ .dialog-footer,.dialog-note{font-size:13px}
+ .footer-info,.footer-bottom{font-size:13px;line-height:1.9}
+ .home-hero h1.home-slogan{height:auto;max-width:100%;margin:26px 0}
+ .home-slogan>img{display:none}
+ .home-slogan-mobile{display:block;font-size:clamp(38px,10vw,58px);font-weight:800;font-style:italic;line-height:1.13;letter-spacing:-.05em;color:#123e7b}
+ .home-hero h1 .home-slogan-mobile em{font-style:inherit;color:#258b62}
+ .home-slogan-mobile:after{content:'';display:block;width:66%;height:3px;margin:20px auto 0;background:linear-gradient(90deg,#63b87a,#1e6eaa);border-radius:50%}
+ :root[data-theme=dark] .home-slogan-mobile{color:#b7d1ff}
+ :root[data-theme=dark] .home-hero h1 .home-slogan-mobile em{color:#69c89f}
+ .hero .hero-description{font-size:16px;line-height:1.85}
+ .hero .hero-content>.eyebrow{font-size:12px;letter-spacing:.1em}
+ .hero-links{flex-wrap:wrap;justify-content:center;gap:16px 22px}
+ .home-hero .hero-facts{font-size:15px;gap:10px 18px;line-height:1.8}
+ .hero-facts>span{white-space:normal}
+}
+@media(max-width:380px){
+ .pub-main .filter-top{grid-template-columns:minmax(0,1fr)}
+ .pub-main .filter-top>.search-box,.pub-main .filter-top>.reset-button{grid-column:1}
+}

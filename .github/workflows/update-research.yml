@@ -41,6 +41,8 @@ jobs:
         run: npm run test:admin
       - name: Test student cohort navigation
         run: npm run test:people
+      - name: Test independent page loading recovery
+        run: npm run test:loading
       - name: Read the faculty publication list
         run: npm run sync:research
       - name: Validate website data and assets

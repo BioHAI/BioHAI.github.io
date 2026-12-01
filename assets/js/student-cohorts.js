@@ -22,7 +22,7 @@
     frame=0;if(disposed)return;
     const directory=doc.getElementById('student-directory');
     const bounds=directory?.getBoundingClientRect();
-    inView.value=!!bounds&&bounds.top<env.innerHeight-80&&bounds.bottom>headerHeight+80;
+    inView.value=!!bounds&&bounds.top<headerHeight+100&&bounds.bottom>headerHeight+80;
     const sections=[...(directory?.querySelectorAll('[data-student-cohort]')||[])].map(node=>({id:node.id,top:node.getBoundingClientRect().top}));
     active.value=currentSection(sections,headerHeight+32);
    }
