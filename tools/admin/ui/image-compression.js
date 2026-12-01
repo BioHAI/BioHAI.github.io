@@ -1,7 +1,7 @@
 /* Size-bounded photo encoding, shared by the local editor and its tests. */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.BioHAIImageCompression=api;})(typeof window==='object'?window:this,function(){
  'use strict';
- const PROFILES={portrait:{maxWidth:960,maxHeight:1200,targetBytes:180*1024},portraitPreview:{maxWidth:360,maxHeight:450,targetBytes:40*1024},figurePreview:{maxWidth:1000,maxHeight:800,targetBytes:180*1024}};
+ const PROFILES={moduleImage:{maxWidth:1600,maxHeight:1200,targetBytes:320*1024},portrait:{maxWidth:960,maxHeight:1200,targetBytes:180*1024},portraitPreview:{maxWidth:360,maxHeight:450,targetBytes:40*1024},figurePreview:{maxWidth:1000,maxHeight:800,targetBytes:180*1024}};
  function fit(width,height,maxWidth,maxHeight){
   if(![width,height,maxWidth,maxHeight].every(n=>Number.isFinite(n)&&n>0))throw Error('图片尺寸不正确');
   const ratio=Math.min(1,maxWidth/width,maxHeight/height);

@@ -1,6 +1,7 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
-const FILES={people:'assets/data/people.json',papers:'assets/data/publications.json',news:'assets/data/legacy-news.json',lab:'assets/data/lab-content.json',figures:'assets/data/figure-sources.json'};
+const {validateModule,validateConfig}=require('../../assets/js/site-modules.js');
+const FILES={people:'assets/data/people.json',papers:'assets/data/publications.json',news:'assets/data/legacy-news.json',lab:'assets/data/lab-content.json',figures:'assets/data/figure-sources.json',modules:'assets/data/site-modules.json'};
 class UserError extends Error{constructor(message,status=400){super(message);this.status=status;}}
 const required=(value,label)=>{if(!String(value||'').trim())throw new UserError('请填写'+label);return String(value).trim();};
 function text(value,max=10000){if(value==null)return '';if(typeof value!=='string'||value.length>max)throw new UserError('文字内容过长或格式不正确');return value.trim();}
@@ -14,10 +15,10 @@ const day=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai'}).format
 class ContentStore{
  constructor(root){this.root=root;this.local=path.join(root,'.local-admin');this.uploads=new Map();}
  read(){const data={};let digest=crypto.createHash('sha256');for(const [key,file]of Object.entries(FILES)){const raw=fs.readFileSync(path.join(this.root,file),'utf8');data[key]=JSON.parse(raw);digest.update(key).update(raw);}return{data,revision:digest.digest('hex')};}
- view(){const {data,revision}=this.read();return{revision,members:data.people.map(p=>{const faculty=data.lab.professors.find(f=>f.name===p.name);return{...p,editorKey:keyFor('member',p),openingsEnabled:!!faculty,recruitment:clone(faculty?.recruitment||{year:'',types:[],summary:'',detail:'',quota:'',email:p.email||''})};}),papers:data.papers.map(p=>({...p,editorKey:p.id})),awards:Object.entries(data.news.rewardInformation).flatMap(([y,items])=>items.map((p,i)=>({...p,year:y,editorKey:keyFor('award',p,y+':'+i)}))).sort((a,b)=>Number(b.year)-Number(a.year))};}
+ view(){const {data,revision}=this.read();return{revision,modules:data.modules.modules.map(m=>({...m,editorKey:m.id})),siteSettings:data.modules.settings,members:data.people.map(p=>{const faculty=data.lab.professors.find(f=>f.name===p.name);return{...p,editorKey:keyFor('member',p),openingsEnabled:!!faculty,recruitment:clone(faculty?.recruitment||{year:'',types:[],summary:'',detail:'',quota:'',email:p.email||''})};}),papers:data.papers.map(p=>({...p,editorKey:p.id})),awards:Object.entries(data.news.rewardInformation).flatMap(([y,items])=>items.map((p,i)=>({...p,year:y,editorKey:keyFor('award',p,y+':'+i)}))).sort((a,b)=>Number(b.year)-Number(a.year))};}
  asset(value){value=text(value,1000);if(!value)return '';if(!value.startsWith('images/')||value.includes('\\')||value.includes('?')||value.includes('#'))throw new UserError('图片路径不正确，请上传图片');const full=path.resolve(this.root,value);if(!full.startsWith(path.resolve(this.root,'images')+path.sep)||!fs.existsSync(full)||!fs.statSync(full).isFile())throw new UserError('图片文件不存在，请重新上传');const real=fs.realpathSync(full);if(!real.startsWith(fs.realpathSync(path.join(this.root,'images'))+path.sep))throw new UserError('图片路径不能指向项目以外');return value;}
  stageUpload(kind,original,thumbnail,width,height){
-  if(!['members','papers','awards'].includes(kind))throw new UserError('上传类别不正确');
+  if(!['members','papers','awards','modules'].includes(kind))throw new UserError('上传类别不正确');
   function decode(value,limit){if(typeof value!=='string'||!/^[A-Za-z0-9+/]*={0,2}$/.test(value)||value.length%4)throw new UserError('图片编码不正确');const b=Buffer.from(value,'base64');if(!b.length||b.length>limit)throw new UserError('图片文件过大');return b;}
   if(kind==='members'&&(typeof original!=='string'||original.length>Math.ceil(256*1024/3)*4))throw new UserError('照片尚未压缩，请刷新管理界面后重新上传');
   const raw=decode(original,kind==='members'?256*1024:15*1024*1024),small=decode(thumbnail,kind==='members'?64*1024:4*1024*1024);
@@ -29,6 +30,8 @@ class ContentStore{
  }
  resolveImage(record,kind){if(String(record.image||'').startsWith('@upload:')){const draft=this.uploads.get(record.image.slice(8));if(!draft||draft.kind!==kind)throw new UserError('上传已失效，请重新选择图片');return{image:'images/uploads/'+kind+'/'+draft.id+'.'+draft.ext,thumbnail:'images/uploads/'+kind+'/'+draft.id+'-preview.'+draft.previewExt,width:draft.width,height:draft.height,draft};}return{image:this.asset(record.image),thumbnail:record.image?this.asset(record.thumbnail||''):'',width:record.thumbnailWidth,height:record.thumbnailHeight};}
  save(kind,key,record,revision){
+  if(kind==='modules')return this.saveModule(key,record,revision);
+  if(kind==='site')return this.saveSiteSettings(record,revision);
   if(!record||typeof record!=='object'||Array.isArray(record))throw new UserError('表单内容不正确');
   const current=this.read();if(revision!==current.revision)throw new UserError('数据已被其他窗口或程序更新，请刷新列表后再保存。当前表单仍保留。',409);
   const data=clone(current.data),changed=new Set(),media=this.resolveImage(record,kind);let savedKey,label;
@@ -82,9 +85,42 @@ class ContentStore{
   const backup=path.join(this.local,'backups',new Date().toISOString().replace(/[:.]/g,'-')+'-'+crypto.randomUUID().slice(0,8));fs.mkdirSync(backup,{recursive:true});
   for(const key of keys)fs.writeFileSync(path.join(backup,key+'.json'),JSON.stringify(old[key],null,2)+'\n');fs.writeFileSync(path.join(backup,'record.json'),JSON.stringify({...description,savedAt:new Date().toISOString(),files:keys.map(k=>FILES[k])},null,2));
   const written=[],created=[];try{
-   if(media.draft){for(const [from,to]of [['original.'+media.draft.ext,media.image],['preview.'+media.draft.previewExt,media.thumbnail]]){const destination=path.join(this.root,to);fs.mkdirSync(path.dirname(destination),{recursive:true});fs.copyFileSync(path.join(media.draft.directory,from),destination,fs.constants.COPYFILE_EXCL);created.push(destination);}}
+   const mediaItems=Array.isArray(media)?media:[media];const copied=new Set();
+   for(const item of mediaItems){if(item.draft&&!copied.has(item.draft.id)){for(const [from,to]of [['original.'+item.draft.ext,item.image],['preview.'+item.draft.previewExt,item.thumbnail]]){const destination=path.join(this.root,to);fs.mkdirSync(path.dirname(destination),{recursive:true});if(!fs.existsSync(destination)){fs.copyFileSync(path.join(item.draft.directory,from),destination,fs.constants.COPYFILE_EXCL);created.push(destination);}}copied.add(item.draft.id);}}
    for(const key of keys){const destination=path.join(this.root,FILES[key]),temporary=destination+'.'+crypto.randomUUID()+'.tmp';fs.writeFileSync(temporary,JSON.stringify(data[key],null,2)+'\n');try{fs.renameSync(temporary,destination);}finally{if(fs.existsSync(temporary))fs.unlinkSync(temporary);}written.push(key);}
   }catch(error){for(const key of written)fs.writeFileSync(path.join(this.root,FILES[key]),JSON.stringify(old[key],null,2)+'\n');for(const file of created)fs.unlinkSync(file);throw error;}
+ }
+ moduleRevision(revision){const current=this.read();if(current.revision!==revision)throw new UserError('内容已被其他窗口更新，请刷新后重试，未保存内容仍保留',409);return current;}
+ saveModule(key,record,revision){
+  const current=this.moduleRevision(revision),data=clone(current.data),items=data.modules.modules,index=key?items.findIndex(m=>m.id===key):-1;
+  if(key&&index<0)throw new UserError('模块已不存在，请刷新列表',409);
+  if(!record||!Array.isArray(record.items)||record.items.length>12||record.items.some(item=>!item||typeof item!=='object'||Array.isArray(item)))throw new UserError('模块内容不正确');
+  const media=record.items.map(item=>this.resolveImage(record.type==='cards'?item:{},'modules'));
+  const candidate={...record,id:index>=0?items[index].id:'module-'+crypto.randomUUID(),items:record.items.map((item,i)=>({...item,image:media[i].image,thumbnail:media[i].thumbnail}))};
+  let saved;try{saved=validateModule(candidate);}catch(error){throw new UserError(error.message);}
+  if(index>=0)items[index]=saved;else items.push(saved);
+  try{data.modules=validateConfig(data.modules);}catch(error){throw new UserError(error.message);}
+  this.persist(data,current.data,['modules'],{kind:'modules',label:saved.title},media);
+  return{...this.view(),savedKey:saved.id};
+ }
+ moduleAction(key,action,revision,relativeKey){
+  const current=this.moduleRevision(revision),data=clone(current.data),items=data.modules.modules,index=items.findIndex(m=>m.id===key);
+  if(index<0)throw new UserError('模块已不存在，请刷新列表',409);
+  let savedKey=key;const title=items[index].title;
+  if(action==='toggle')items[index].enabled=!items[index].enabled;
+  else if(action==='up'||action==='down'){const target=relativeKey?items.findIndex(m=>m.id===relativeKey):index+(action==='up'?-1:1);if(relativeKey&&(target<0||action==='up'&&target>=index||action==='down'&&target<=index))throw new UserError('排序目标已改变，请刷新列表',409);if(target>=0&&target<items.length){const [moved]=items.splice(index,1);items.splice(target,0,moved);}}
+  else if(action==='duplicate'){const copy={...clone(items[index]),id:'module-'+crypto.randomUUID(),title:(title.slice(0,150)+' · 副本'),enabled:false};items.splice(index+1,0,copy);savedKey=copy.id;}
+  else if(action==='delete'){items.splice(index,1);savedKey='';}
+  else throw new UserError('模块操作不正确');
+  try{data.modules=validateConfig(data.modules);}catch(error){throw new UserError(error.message);}
+  this.persist(data,current.data,['modules'],{kind:'modules',label:title,action},{});
+  return{...this.view(),savedKey};
+ }
+ saveSiteSettings(record,revision){
+  if(!record||typeof record!=='object'||Array.isArray(record)||typeof record.visitorMap!=='boolean'||typeof record.collaboration!=='boolean')throw new UserError('页面显示设置不正确');
+  const current=this.moduleRevision(revision),data=clone(current.data);
+  try{data.modules=validateConfig({...data.modules,settings:record});}catch(error){throw new UserError(error.message);}
+  this.persist(data,current.data,['modules'],{kind:'site',label:'页面公共模块'},{});return this.view();
  }
 }
 module.exports={ContentStore,UserError,FILES,normalize,link};

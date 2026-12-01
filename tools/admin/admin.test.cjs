@@ -32,6 +32,7 @@ function fixture(t){
  write('assets/data/figure-sources.json',{existing:{image:'images/cover.png',articleSource:'https://example.org/figure'}});
  write('assets/data/legacy-news.json',{paperInformation:{keep:['legacy']},rewardInformation:{2024:[{image_file:'images/certificate.png',thumbnail:'images/thumbnail.png',thumbnailWidth:1,thumbnailHeight:1,textdescription:'原荣誉'}]}});
  write('assets/js/vendor/vue.global.prod.js','/* fixture */');write('index.html','<h1>Public preview</h1>');write('.git/config','private');
+ write('assets/data/site-modules.json',{version:1,settings:{visitorMap:true,collaboration:true},modules:[]});
  const store=new ContentStore(root);return{root,store,read:f=>JSON.parse(fs.readFileSync(path.join(root,f),'utf8')),write};
 }
 test('Member edits preserve metadata and update teacher, recruitment, project and recognition names together',t=>{
@@ -76,15 +77,52 @@ test('Local API requires a session, CSRF header, exact origin and safe preview p
  const response=await fetch(base+'/api/save',{method:'POST',headers,body:JSON.stringify({kind:'members',revision:state.revision,record:{name:'API成员',role:'postdoc',cohort:'2025'}})});assert.equal(response.status,200);assert.equal((await response.json()).members.length,2);
  assert.equal((await fetch(base+'/preview/index.html')).status,200);assert.notEqual((await fetch(base+'/preview/.git/config')).status,200);assert.notEqual((await fetch(base+'/preview/tools/admin/server.cjs')).status,200);
  assert.equal((await fetch(base+'/api/publish',{method:'POST',headers,body:JSON.stringify({revision:app.store.view().revision})})).status,403);
+ const draft={type:'notice',title:'API 公告',enabled:false,pages:['news'],position:'after-hero',items:[{text:'正文'}]};
+ const savedResponse=await fetch(base+'/api/save',{method:'POST',headers,body:JSON.stringify({kind:'modules',record:draft,revision:app.store.view().revision})});assert.equal(savedResponse.status,200);const saved=await savedResponse.json();
+ assert.equal((await fetch(base+'/api/modules',{method:'POST',headers:{...headers,Origin:'https://evil.example'},body:JSON.stringify({key:saved.savedKey,action:'delete',revision:saved.revision})})).status,403);
+ const toggled=await fetch(base+'/api/modules',{method:'POST',headers,body:JSON.stringify({key:saved.savedKey,action:'toggle',revision:saved.revision})});assert.equal(toggled.status,200);assert.equal((await toggled.json()).modules[0].enabled,true);
+ assert.equal((await fetch(base+'/preview/assets/data/site-modules.json')).status,200);
 });
-function publisherFixture(t,{changed=true,ahead=0,behind=0,other=false,invalid=false,failCheck=false}={}){
+test('Module editor saves multiple images atomically, backs up content and keeps content revisions consistent',t=>{
+ const f=fixture(t),initial=f.store.view(),uploads=[0,1].map(()=>f.store.stageUpload('modules',PNG.toString('base64'),PNG.toString('base64'),1,1));
+ const draft={type:'cards',title:'研究资源',pages:['home','research'],position:'after-content',enabled:false,items:uploads.map((u,i)=>({title:'卡片 '+i,text:'介绍',image:u.image,url:'Publication.html'}))};
+ assert.throws(()=>f.store.save('modules','',{...draft,pages:[]},initial.revision),/页面/);
+ assert.equal(fs.existsSync(path.join(f.root,'images/uploads')),false);
+ const saved=f.store.save('modules','',draft,initial.revision),item=saved.modules[0];assert.equal(saved.modules.length,1);assert.equal(item.enabled,false);assert.notEqual(saved.revision,initial.revision);
+ for(const card of item.items){assert.ok(fs.existsSync(path.join(f.root,card.image)));assert.ok(fs.existsSync(path.join(f.root,card.thumbnail)));}
+ assert.equal(f.read('assets/data/site-modules.json').modules[0].editorKey,undefined);
+ assert.throws(()=>f.store.save('members','',{name:'冲突',role:'phd',cohort:'2024'},initial.revision),e=>e.status===409);
+ const edited=f.store.save('modules',item.editorKey,{...item,title:'开放资源'},saved.revision);assert.equal(edited.modules[0].title,'开放资源');assert.equal(edited.modules.length,1);
+ assert.equal(fs.readdirSync(path.join(f.root,'.local-admin/backups')).length,2);
+});
+test('Module ordering, duplication, visibility and removal preserve other page content',t=>{
+ const f=fixture(t),first=f.store.save('modules','',{type:'notice',title:'公告',pages:['home'],position:'after-hero',enabled:true,items:[{text:'欢迎关注'}]},f.store.view().revision);
+ const id=first.savedKey,copy=f.store.moduleAction(id,'duplicate',first.revision),copyId=copy.savedKey;assert.equal(copy.modules.length,2);assert.equal(copy.modules[1].enabled,false);
+ const moved=f.store.moduleAction(copyId,'up',copy.revision);assert.equal(moved.modules[0].id,copyId);
+ const enabled=f.store.moduleAction(copyId,'toggle',moved.revision);assert.equal(enabled.modules[0].enabled,true);
+ const setting=f.store.save('site','',{visitorMap:false,collaboration:true},enabled.revision);assert.equal(setting.siteSettings.visitorMap,false);assert.equal(setting.modules.length,2);
+ assert.throws(()=>f.store.moduleAction(id,'delete',first.revision),e=>e.status===409);
+ const removed=f.store.moduleAction(id,'delete',setting.revision);assert.deepEqual(removed.modules.map(m=>m.id),[copyId]);assert.equal(removed.members.length,1);assert.equal(removed.papers.length,1);
+ const backups=fs.readdirSync(path.join(f.root,'.local-admin/backups'));assert.ok(backups.some(dir=>JSON.parse(fs.readFileSync(path.join(f.root,'.local-admin/backups',dir,'modules.json'),'utf8')).modules.some(m=>m.id===id)));
+});
+test('Reordering filtered modules moves past modules assigned to other pages',t=>{
+ const f=fixture(t);let state=f.store.view();
+ for(const [title,page]of [['首页一','home'],['新闻','news'],['首页二','home']])state=f.store.save('modules','',{type:'notice',title,pages:[page],position:'after-hero',enabled:true,items:[{text:'正文'}]},state.revision);
+ const [first,,last]=state.modules;const moved=f.store.moduleAction(last.id,'up',state.revision,first.id);assert.deepEqual(moved.modules.map(m=>m.title),['首页二','首页一','新闻']);
+ assert.throws(()=>f.store.moduleAction(first.id,'up',moved.revision,'missing'),e=>e.status===409);
+});
+function publisherFixture(t,{changed=true,ahead=0,behind=0,other=false,invalid=false,failCheck=false,moduleChanges=false}={}){
  const f=fixture(t),calls=[],head='a'.repeat(40);let added=false;
  const execute=async(program,args)=>{calls.push([program,...args]);if(program==='curl')return{out:JSON.stringify({workflow_runs:[{head_sha:head,path:'.github/workflows/update-research.yml',status:'completed',conclusion:'success',html_url:'https://github.com/BioHAI/BioHAI.github.io/actions/runs/1'}]})};if(program!== 'git'){if(failCheck&&args.includes('tools/check-site.cjs'))throw Error('Invalid content');return{out:''};}
-  if(args[0]==='branch')return{out:'main\n'};if(args[0]==='remote')return{out:invalid?'https://github.com/other/repository.git\n':'https://github.com/BioHAI/BioHAI.github.io.git\n'};if(args[0]==='diff')return{out:other?'assets/js/site.js\0':changed?'assets/data/people.json\0':''};if(args[0]==='ls-files')return{out:''};if(args[0]==='rev-list')return{out:ahead+' '+behind};if(args[0]==='rev-parse')return{out:head};if(args[0]==='add')added=true;return{out:''};};
+  if(args[0]==='branch')return{out:'main\n'};if(args[0]==='remote')return{out:invalid?'https://github.com/other/repository.git\n':'https://github.com/BioHAI/BioHAI.github.io.git\n'};if(args[0]==='diff')return{out:moduleChanges?'assets/data/site-modules.json\0images/uploads/modules/test-preview.webp\0':other?'assets/js/site.js\0':changed?'assets/data/people.json\0':''};if(args[0]==='ls-files')return{out:''};if(args[0]==='rev-list')return{out:ahead+' '+behind};if(args[0]==='rev-parse')return{out:head};if(args[0]==='add')added=true;return{out:''};};
  const publisher=new Publisher(f.root,{run:execute,pollMs:1,deadlineMs:100});return{publisher,calls,get added(){return added;}};
 }
 test('One-click publish checks, stages only managed files, commits and waits for successful Pages deployment',async t=>{
  const f=publisherFixture(t);f.publisher.start('Update content');await f.publisher.task;assert.equal(f.publisher.job.status,'success');const args=f.calls.filter(c=>c[0]==='git').map(c=>c.slice(1));assert.ok(args.some(a=>a[0]==='add'&&a[2]==='assets/data/people.json'));assert.ok(args.findIndex(a=>a[0]==='commit')<args.findIndex(a=>a[0]==='push'));assert.ok(!args.flat().includes('--force'));
+});
+test('Page modules and their uploaded images are included in one-click publishing',async t=>{
+ const f=publisherFixture(t,{moduleChanges:true});f.publisher.start();await f.publisher.task;assert.equal(f.publisher.job.status,'success');
+ const staged=f.calls.find(c=>c[0]==='git'&&c[1]==='add');assert.ok(staged.includes('assets/data/site-modules.json'));assert.ok(staged.includes('images/uploads/modules/test-preview.webp'));
 });
 test('Publishing rejects unrelated changes, a wrong destination or a behind branch before pushing',async t=>{
  for(const options of [{other:true},{behind:1},{invalid:true},{failCheck:true}]){const f=publisherFixture(t,options);f.publisher.start();await f.publisher.task;assert.equal(f.publisher.job.status,'failed');assert.equal(f.calls.some(c=>c[0]==='git'&&c[1]==='push'),false);assert.equal(f.added,false);}

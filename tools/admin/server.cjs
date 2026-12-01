@@ -30,6 +30,7 @@ function createAdmin(options={}){
     if(req.method==='POST'){
      if(publisher.busy)throw new UserError('发布正在进行，请等待完成后再修改内容',423);
      const body=await readJSON(req);
+     if(route==='/api/modules')return json(200,store.moduleAction(body.key,body.action,body.revision,body.relativeKey));
      if(route==='/api/save')return json(200,store.save(body.kind,body.key,body.record,body.revision));
      if(route==='/api/upload')return json(200,store.stageUpload(body.kind,body.original,body.thumbnail,body.width,body.height));
      if(route==='/api/settings')return json(200,publisher.saveSettings(body));

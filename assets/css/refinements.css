@@ -115,6 +115,16 @@ body{font-size:16px}
  .pub-main .filter-top>.search-box,.pub-main .filter-top>.reset-button{grid-column:1}
 }
 
+/* Keep long reading sessions navigable without covering the content. */
+.reading-progress{position:absolute;left:0;bottom:-1px;height:2px;background:var(--accent);pointer-events:none;max-width:100%}
+.back-to-top{position:fixed;bottom:22px;right:22px;z-index:18;display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:10px 13px;border:1px solid var(--line);border-radius:4px;background:var(--paper,#fff);color:var(--ink);box-shadow:0 4px 18px #1234580d;font-size:13px;cursor:pointer}
+.back-to-top svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.back-to-top:hover{border-color:var(--accent);color:var(--accent)}
+.back-to-top:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.hero-links>a.muted{font-size:17px!important}
+.hero-description,.opening-detail,.faculty-bio{overflow-wrap:anywhere}
+@media(max-width:600px){.back-to-top{right:12px;bottom:max(14px,env(safe-area-inset-bottom));width:44px;padding:10px}.back-to-top span{display:none}.hero-links>a.muted{font-size:16px!important}}
+
 /* Official institutional wordmarks, optically balanced without logo tiles. */
 .footer-identities{display:grid;grid-template-columns:1fr .8fr 1.35fr 1.5fr;align-items:center;gap:32px;padding:12px 0 30px;margin-bottom:24px;border-bottom:1px solid var(--line)}
 .footer-identity{display:flex;align-items:center;justify-content:center;min-width:0;min-height:88px;padding:6px 0}
