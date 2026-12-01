@@ -120,7 +120,7 @@ body{font-size:16px}
 .footer-identity{display:flex;align-items:center;justify-content:center;min-width:0;min-height:88px;padding:6px 0}
 .footer-identity img{display:block;width:100%;height:auto;max-height:88px;object-fit:contain;border:0;border-radius:0}
 .footer-identity-lab{justify-content:flex-start}
-.footer-identity-lab img{max-width:260px}
+.footer-identity-lab img{max-width:260px;max-height:96px}
 .footer-identity-hnu img{max-width:202px}
 .footer-identity-nscc img{max-width:370px}
 .nscc-logo-window{display:block;width:100%;max-width:320px;aspect-ratio:298/60;overflow:hidden}
@@ -134,12 +134,13 @@ body{font-size:16px}
 @media(min-width:601px) and (max-width:1000px){
  .footer-identities{grid-template-columns:1fr 1fr;gap:18px 38px}
  .footer-identity-lab{justify-content:center}
- .footer-identity-lab img{max-width:230px}
+ .footer-identity-lab img{max-width:240px}
 }
 @media(max-width:600px){
- .footer-identities{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px 24px;padding:0 0 24px;margin-bottom:22px}
+ .footer-identities{grid-template-columns:minmax(0,1.17fr) minmax(0,1fr);gap:18px 24px;padding:0 0 24px;margin-bottom:22px}
  .footer-identity{min-height:60px;padding:0}
  .footer-identity img{max-height:64px}
+ .footer-identity-lab img{max-height:76px}
  .footer-identity-lab{justify-content:center}
  .footer-identity-nscc,.footer-identity-cbs{grid-column:1/-1}
  .footer-identity-nscc img{max-width:320px}
